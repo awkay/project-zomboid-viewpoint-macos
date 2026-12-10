@@ -36,18 +36,18 @@ Translated shaders are cached in `~/Library/Caches/MooGL`. Because of this, the 
 
 | Path | What it is |
 | --- | --- |
-| `MooGL/` | Git submodule: the MooGL fork, branch `project-zomboid-viewpoint` |
+| `MooGL/` | Git submodule: MooGL from https://github.com/awkay/MooGL, branch `main` |
 | `install.sh` | Builds and installs the libraries and patches the game's settings |
 | `run.sh` | Starts the game the way Viewpoint needs |
 | `uninstall.sh` | Reverses the install |
 
-Three forks are involved. This repository names only MooGL; the other two come in through MooGL's own `.gitmodules`, so you do not fetch them yourself:
+Three forks are involved, each on its `main` branch. This repository names only MooGL; the other two come in through MooGL's own `.gitmodules`, so you do not fetch them yourself:
 
-- MooGL: https://github.com/awkay/MooGL, branch `project-zomboid-viewpoint`. It is a fork of https://github.com/BryanHaley/MooGL.
-- glslang: https://github.com/awkay/glslang, branch `mgl-link-twice`. It is a fork of BryanHaley/glslang, which is itself a fork of KhronosGroup/glslang. It is a nested submodule of the MooGL fork, at `MooGL/submodules/glslang`.
-- SPIRV-Cross: https://github.com/awkay/SPIRV-Cross, branch `mgl-sampler-array-params`. It is a fork of BryanHaley/SPIRV-Cross, which is itself a fork of KhronosGroup/SPIRV-Cross. It is a nested submodule of the MooGL fork, at `MooGL/submodules/SPIRV-Cross`.
+- MooGL: https://github.com/awkay/MooGL, branch `main`. It began as a fork of https://github.com/BryanHaley/MooGL and is now maintained as its own line, continuing that work.
+- glslang: https://github.com/awkay/glslang, branch `main`. It is a fork of BryanHaley/glslang, which is itself a fork of KhronosGroup/glslang. It is a nested submodule of MooGL, at `MooGL/submodules/glslang`.
+- SPIRV-Cross: https://github.com/awkay/SPIRV-Cross, branch `main`. It is a fork of BryanHaley/SPIRV-Cross, which is itself a fork of KhronosGroup/SPIRV-Cross. It is a nested submodule of MooGL, at `MooGL/submodules/SPIRV-Cross`.
 
-The forks exist because stock MooGL could not run the game with Viewpoint. The MooGL fork changes the following:
+The forks exist because stock MooGL could not run the game with Viewpoint. awkay/MooGL changes the following:
 
 - Compatibility contexts no longer report the forward-compatible flag. LWJGL then keeps the old OpenGL functions that the game calls. Without this the game crashed at startup.
 - `glClear` accepts the old accumulation-buffer bit.
@@ -65,7 +65,19 @@ It also makes the game faster. Before these changes MooGL stopped and waited for
 - Reading pixels back into a pixel buffer no longer waits. The bytes are fetched when the mod asks for them, usually a frame later.
 - Setting a texture's filter to the value it already has no longer makes a new Metal sampler.
 
-The changes have been offered to MooGL itself as two pull requests: [the fixes](https://github.com/BryanHaley/MooGL/pull/3) and [the speed-ups](https://github.com/BryanHaley/MooGL/pull/4). The branch used here holds both.
+A second round of work cut the CPU time MooGL spends on each frame and the number of render passes:
+
+- Small writes into a buffer go straight into memory when the graphics chip is not reading those bytes, instead of being queued as a separate copy that ends the render pass.
+- Calls that set something to the value it already has, and uniform values that have not changed, cost nothing.
+- Between draws, only the buffers, textures, samplers and settings that changed are sent to Metal, and the last render pipeline is reused when nothing it depends on changed.
+- Clears are drawn into the pass that is already open instead of starting a new one.
+- The finished frame is handed to the screen without an extra copy.
+
+A review of everything that round touched fixed further bugs, each with a test. The one most visible in the game: a shader that reads a uniform block with no buffer bound now reads zeros from a stand-in buffer, where before the draw was skipped. The dark patches that showed on some furniture (sofas, for example) in first person have not been seen since.
+
+In MooGL's benchmark of a frame shaped like Viewpoint's, the CPU time per frame fell by more than half and most render passes went away; the MooGL README has the measurements. On an M1 Pro the game runs at about 40 fps with the game's resolution scaling and 20–23 fps at full resolution. That is one machine, observed, not benchmarked.
+
+The first part of this work, the fixes and the first three speed-ups above, was offered to BryanHaley/MooGL as two pull requests: [the fixes](https://github.com/BryanHaley/MooGL/pull/3) and [the speed-ups](https://github.com/BryanHaley/MooGL/pull/4). Both are still open. awkay/MooGL holds them and everything since.
 
 ## Requirements
 
@@ -151,13 +163,11 @@ The game's own log is `~/Zomboid/console.txt`.
 
 ## Known issues
 
-- In first person, some furniture (sofas for example) shows dark blocky patches that change from frame to frame. The cause is not yet diagnosed.
-- Draws are skipped when a shader reads a uniform block that has no buffer bound. MooGL logs a line for each one, and in some places that is many draws.
-- Performance work is in progress.
+- At full resolution the game is limited by the graphics chip on an M1 Pro (20–23 fps there). Resolution scaling in the game's settings is the practical way to a higher frame rate.
 - Only tested on one machine.
 
 ## Credits and licences
 
-MooGL is by Bryan Haley and contributors. glslang and SPIRV-Cross are Khronos Group projects. Viewpoint, ZombieBuddy and Project Zomboid belong to their authors. The Indie Stone makes the game.
+MooGL began as MGL by Michael Larson, was developed as MooGL by Bryan Haley and contributors, and is continued in https://github.com/awkay/MooGL. It is licensed under the Apache License 2.0. glslang and SPIRV-Cross are Khronos Group projects under their own licences. Viewpoint, ZombieBuddy and Project Zomboid belong to their authors. The Indie Stone makes the game.
 
 This repository contains only scripts and documentation. Each submodule carries its own licence.

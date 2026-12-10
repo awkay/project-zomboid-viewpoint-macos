@@ -1,4 +1,4 @@
 [submodule "MooGL"]
 	path = MooGL
 	url = https://github.com/awkay/MooGL.git
-	branch = project-zomboid-viewpoint
+	branch = main
