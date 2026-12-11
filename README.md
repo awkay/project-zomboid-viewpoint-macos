@@ -41,11 +41,12 @@ Translated shaders are cached in `~/Library/Caches/MooGL`. Because of this, the 
 | `run.sh` | Starts the game the way Viewpoint needs |
 | `uninstall.sh` | Reverses the install |
 
-Three forks are involved, each on its `main` branch. This repository names only MooGL; the other two come in through MooGL's own `.gitmodules`, so you do not fetch them yourself:
+Four forks are involved, each on its `main` branch. This repository names only MooGL; the other three come in through MooGL's own `.gitmodules`, so you do not fetch them yourself:
 
 - MooGL: https://github.com/awkay/MooGL, branch `main`. It began as a fork of https://github.com/BryanHaley/MooGL and is now maintained as its own line, continuing that work.
 - glslang: https://github.com/awkay/glslang, branch `main`. It is a fork of BryanHaley/glslang, which is itself a fork of KhronosGroup/glslang. It is a nested submodule of MooGL, at `MooGL/submodules/glslang`.
 - SPIRV-Cross: https://github.com/awkay/SPIRV-Cross, branch `main`. It is a fork of BryanHaley/SPIRV-Cross, which is itself a fork of KhronosGroup/SPIRV-Cross. It is a nested submodule of MooGL, at `MooGL/submodules/SPIRV-Cross`.
+- GLFW: https://github.com/awkay/glfw, branch `main`. It is a fork of BryanHaley/glfw, which is itself a fork of glfw/glfw. It is a nested submodule of MooGL, at `MooGL/submodules/glfw`.
 
 The forks exist because stock MooGL could not run the game with Viewpoint. awkay/MooGL changes the following:
 
