@@ -1,0 +1,21 @@
+version=1
+id=3854597699
+title=MooGL (OpenGL 4.6 on Metal, Apple silicon)
+description=MooGL is an OpenGL 4.6 implementation on top of Metal. This item makes Project Zomboid use it, so OpenGL 4.3+ mods such as Viewpoint can run on a Mac.
+description=
+description=Apple silicon Macs only. Tested on game build 42.22 on one M1 Pro; nothing else is verified.
+description=
+description=Requires ZombieBuddy installed as a Java agent, as in ZombieBuddy's macOS instructions, with this one-time launch option:
+description=[b]-javaagent:ZombieBuddy.jar=frontend=swing --[/b]
+description=The frontend=swing part opens ZombieBuddy's approval dialog in its own window. Without it the dialog draws inside the game, where it can stay black.
+description=
+description=Setup:
+description=1. Subscribe to this item and enable MooGL in the mod list.
+description=2. Launch the game. Approve MooGL in ZombieBuddy's approval window and tick "remember". This first launch still uses Apple's OpenGL, so Viewpoint may crash the game at the main menu. That is expected.
+description=3. Launch the game again. MooGL is now active, and it stays active as long as MooGL is in the mod list.
+description=
+description=This item ships two native macOS libraries, libmoogl.dylib and libglfw.dylib, built from the source linked below. The signed loader checks their SHA-256 before using them and does nothing if they don't match.
+description=
+description=Source: https://github.com/awkay/project-zomboid-viewpoint-macos
+tags=
+visibility=private

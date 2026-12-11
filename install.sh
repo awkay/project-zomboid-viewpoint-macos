@@ -7,8 +7,14 @@
 #                 (default: the Steam install under ~/Library/Application Support)
 #   MOOGL_PREFIX  directory that receives libmoogl.dylib and libglfw.dylib
 #                 (default: ~/.local/lib/moogl-dev)
+#   MOOGL_PREBUILT_DIR
+#                 a directory holding libmoogl.dylib and libglfw.dylib from a
+#                 GitHub release; install those instead of building (no Xcode
+#                 or CMake needed). A SHA256SUMS.txt there is checked if present.
 
 set -euo pipefail
+# A CDPATH in the environment makes `cd` print paths and breaks tools/build_deps.sh
+unset CDPATH
 
 PLIST_BUDDY=/usr/libexec/PlistBuddy
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -26,8 +32,14 @@ if [ "$(uname -m)" != "arm64" ]; then
     echo "This script needs an Apple silicon (arm64) Mac. This machine reports: $(uname -m)" >&2
     exit 1
 fi
+PREBUILT="${MOOGL_PREBUILT_DIR:-}"
+if [ -n "$PREBUILT" ]; then
+    tools="plutil shasum"
+else
+    tools="git cmake make cc plutil"
+fi
 missing=""
-for tool in git cmake make cc plutil; do
+for tool in $tools; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         missing="$missing $tool"
     fi
@@ -55,28 +67,51 @@ if pgrep -f JavaAppLauncher >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "==> Fetching the MooGL source"
-cd "$REPO_ROOT"
-git submodule update --init MooGL
-
-echo "==> Building MooGL dependencies (this takes several minutes the first time)"
-cd "$MOOGL_DIR"
-tools/build_deps.sh
-
-echo "==> Building libmoogl.dylib and libglfw.dylib"
-cd "$MOOGL_DIR"
-make -j"$(sysctl -n hw.ncpu)" build/libmoogl.dylib build/libglfw.dylib
-for lib in "$MOOGL_DIR/build/libmoogl.dylib" "$MOOGL_DIR/build/libglfw.dylib"; do
-    if [ ! -f "$lib" ]; then
-        echo "Build finished but $lib is missing." >&2
-        exit 1
+if [ -n "$PREBUILT" ]; then
+    echo "==> Checking the prebuilt libraries in $PREBUILT"
+    LIB_DIR="$(cd "$PREBUILT" && pwd)"
+    for lib in libmoogl.dylib libglfw.dylib; do
+        if [ ! -f "$LIB_DIR/$lib" ]; then
+            echo "$LIB_DIR/$lib is missing. Download both libraries from the GitHub release." >&2
+            exit 1
+        fi
+        if xattr -p com.apple.quarantine "$LIB_DIR/$lib" >/dev/null 2>&1; then
+            echo "$LIB_DIR/$lib carries macOS's download quarantine, so the game could not load it." >&2
+            echo "Download with curl or 'gh release download' instead of a browser, or remove the flag yourself:" >&2
+            echo "    xattr -d com.apple.quarantine \"$LIB_DIR/$lib\"" >&2
+            exit 1
+        fi
+    done
+    if [ -f "$LIB_DIR/SHA256SUMS.txt" ]; then
+        (cd "$LIB_DIR" && grep -E ' (libmoogl|libglfw)\.dylib$' SHA256SUMS.txt | shasum -a 256 -c -)
+    else
+        echo "    no SHA256SUMS.txt next to the libraries; checksums not verified"
     fi
-done
+else
+    echo "==> Fetching the MooGL source"
+    cd "$REPO_ROOT"
+    git submodule update --init MooGL
+
+    echo "==> Building MooGL dependencies (this takes several minutes the first time)"
+    cd "$MOOGL_DIR"
+    tools/build_deps.sh
+
+    echo "==> Building libmoogl.dylib and libglfw.dylib"
+    cd "$MOOGL_DIR"
+    make -j"$(sysctl -n hw.ncpu)" build/libmoogl.dylib build/libglfw.dylib
+    LIB_DIR="$MOOGL_DIR/build"
+    for lib in "$LIB_DIR/libmoogl.dylib" "$LIB_DIR/libglfw.dylib"; do
+        if [ ! -f "$lib" ]; then
+            echo "Build finished but $lib is missing." >&2
+            exit 1
+        fi
+    done
+fi
 
 echo "==> Installing the libraries to $MOOGL_PREFIX"
 mkdir -p "$MOOGL_PREFIX"
 MOOGL_PREFIX="$(cd "$MOOGL_PREFIX" && pwd)"
-cp -f "$MOOGL_DIR/build/libmoogl.dylib" "$MOOGL_DIR/build/libglfw.dylib" "$MOOGL_PREFIX/"
+cp -f "$LIB_DIR/libmoogl.dylib" "$LIB_DIR/libglfw.dylib" "$MOOGL_PREFIX/"
 echo "    $MOOGL_PREFIX/libmoogl.dylib"
 echo "    $MOOGL_PREFIX/libglfw.dylib"
 

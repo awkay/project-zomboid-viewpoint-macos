@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+    id 'io.github.zed-0xff.zb-gradle-plugin' version '1.0.3'
+}
+
+zbSigning {
+    jarTask = 'jar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+// The expected SHA-256 of the two dylibs is baked into the jar as a resource, so
+// the signed jar vouches for the libraries it loads. A build without both hashes
+// fails: pass -Pmoogl.libmoogl.sha256=<hex> -Pmoogl.libglfw.sha256=<hex>
+// (workshop/make-workshop-item.sh does this from the freshly built dylibs).
+def hashProps = ['moogl.libmoogl.sha256', 'moogl.libglfw.sha256']
+def hashDir = layout.buildDirectory.dir('generated/hashes')
+
+tasks.register('generateHashes') {
+    def values = hashProps.collectEntries { [(it): providers.gradleProperty(it).orElse('').get()] }
+    inputs.properties(values)
+    outputs.dir(hashDir)
+    doLast {
+        values.each { key, v ->
+            if (!(v ==~ /[0-9a-f]{64}/)) {
+                throw new GradleException("Property ${key} must be a lowercase hex SHA-256 (64 chars); got '${v}'")
+            }
+        }
+        def f = hashDir.get().file('moogl-hashes.properties').asFile
+        f.parentFile.mkdirs()
+        f.text = "libmoogl.dylib=${values['moogl.libmoogl.sha256']}\nlibglfw.dylib=${values['moogl.libglfw.sha256']}\n"
+    }
+}
+
+sourceSets.main.resources.srcDir(tasks.named('generateHashes'))
+
+jar {
+    archiveFileName = 'MooGLLoader.jar'
+    manifest {
+        attributes('ZB-Preload': 'true')
+    }
+}

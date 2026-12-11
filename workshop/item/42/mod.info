@@ -1,0 +1,14 @@
+name=MooGL
+id=MooGL
+description=OpenGL 4.6 on Metal for Apple silicon Macs. Loads MooGL's OpenGL and GLFW libraries before the game starts, so OpenGL 4.3+ mods such as Viewpoint can run.
+modversion=0.7.0
+poster=poster.png
+versionMin=42.22
+versionMax=42.22
+
+require=\ZombieBuddy
+ZBVersionMin=2.3.4
+
+javaJarFile=media/java/MooGLLoader.jar
+javaPkgName=com.fulcrologic.moogl
+javaPreload=true
