@@ -7,7 +7,7 @@ description=Apple silicon Macs only. Tested on game build 42.22 on one M1 Pro; n
 description=
 description=Requires ZombieBuddy installed as a Java agent, as in ZombieBuddy's macOS instructions, with this one-time launch option:
 description=[b]-javaagent:ZombieBuddy.jar=frontend=swing --[/b]
-description=The frontend=swing part opens ZombieBuddy's approval dialog in its own window. Without it the dialog draws inside the game, where it can stay black.
+description=The frontend=swing part opens ZombieBuddy's approval dialog in its own window. A fresh install probably doesn't need it, but it does no harm, and it helps if the in-game dialog ever stays black.
 description=
 description=Setup:
 description=1. Subscribe to this item and enable MooGL in the mod list.

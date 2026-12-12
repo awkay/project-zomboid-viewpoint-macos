@@ -50,7 +50,7 @@ Use one route, not both. If you used the manual install before, see [Switching t
    -javaagent:ZombieBuddy.jar=frontend=swing --
    ```
 
-   `frontend=swing` makes ZombieBuddy show its approval dialog in a window of its own. Without it the dialog is drawn inside the game, where it can stay black.
+   `frontend=swing` makes ZombieBuddy show its approval dialog in a window of its own. On a fresh install the in-game dialog works, so it is probably not needed; keep it if the dialog ever stays black. It does no harm either way.
 3. Start the game. In the game's mod list, enable ZombieBuddy, MooGL and Viewpoint.
 4. ZombieBuddy asks whether to load MooGL's Java code. Approve it and tick "remember". This launch still runs on Apple's OpenGL, so Viewpoint may crash the game at the main menu. That is expected.
 5. Start the game again. MooGL is now active, and it stays active as long as MooGL is in the mod list.
@@ -274,7 +274,7 @@ The game's own log is `~/Zomboid/console.txt`. With the Workshop item, the loade
 - Only tested on one machine, an M1 Pro on macOS 27.
 - Workshop route: the first launch after subscribing runs on Apple's OpenGL, and Viewpoint crashes the game at the main menu there. The second launch runs on MooGL.
 - Workshop route: tested by starting the game's launcher with the same Java options as the Steam launch option. Starting it with Steam's Play button has not been tested yet.
-- ZombieBuddy's in-game approval dialog can stay black while MooGL is active. Use `frontend=swing` as shown above.
+- ZombieBuddy's in-game approval dialog has been seen to stay black while MooGL is active (not on a fresh install). If it does, use `frontend=swing` as shown above.
 
 ## Credits and licences
 
