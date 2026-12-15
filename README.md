@@ -31,7 +31,7 @@ Use one route, not both. If you used the manual install before, see [Switching t
 ### Requirements
 
 - A Mac with Apple silicon (arm64). The libraries are built for macOS 13 and later; they have been tested only on macOS 27, on an M1 Pro.
-- Project Zomboid build 42 from Steam. The item is marked for 42.22 and was tested with 42.22.2.
+- Project Zomboid build 42 from Steam. The item accepts 42.22 and later, with no upper limit, and was tested with 42.22.2.
 - Workshop subscriptions to [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853), [Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528) and [MooGL](https://steamcommunity.com/sharedfiles/filedetails/?id=3854597699).
 
 ### Steps
