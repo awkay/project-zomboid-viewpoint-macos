@@ -257,6 +257,8 @@ The script:
 
 The game's own Workshop uploader refuses `.dylib` files, which is why the item is uploaded with `steamcmd`. The item states openly that it ships two native libraries.
 
+`steamcmd` cannot set tags. `workshop/set-tags.py 3854597699 "Build 42" Framework` sets them, and nothing else, through the running Steam client. It replaces all existing tags; the allowed ones are in the game's `media/WorkshopTags.txt`.
+
 ## Troubleshooting and diagnostics
 
 Set these variables in front of `./run.sh`. For example: `MTL_HUD_ENABLED=1 ./run.sh`.

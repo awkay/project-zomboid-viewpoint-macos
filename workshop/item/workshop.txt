@@ -1,22 +1,31 @@
 version=1
 id=3854597699
-title=MooGL (OpenGL 4.6 on Metal, Apple silicon)
+title=Viewpoint for MacOS (OpenGL 4.6 on Metal, Apple silicon)
 description=MooGL is an OpenGL 4.6 implementation on top of Metal. This item makes Project Zomboid use it, so OpenGL 4.3+ mods such as Viewpoint can run on a Mac.
 description=
-description=Apple silicon Macs only. Tested on game build 42.22 on one M1 Pro; nothing else is verified.
+description=Apple silicon Macs only. Tested on game build 42.22 on one M1 Pro; nothing else is verified. 
+description=
+description=NOTE: This mod includes 2 native libraries that implement the OpenGL Layer. They can be compiled yourself and manually installed with instructions on the github repository https://github.com/awkay/project-zomboid-viewpoint-macos if you are not comfortable with signed binaries.
 description=
 description=Requires ZombieBuddy installed as a Java agent, as in ZombieBuddy's macOS instructions, with this one-time launch option:
+description=
+description=[b]-javaagent:ZombieBuddy.jar --[/b]
+description=
+description=but if your screen stays black (the config screen fails to render) try this instead:
+description=
 description=[b]-javaagent:ZombieBuddy.jar=frontend=swing --[/b]
-description=The frontend=swing part opens ZombieBuddy's approval dialog in its own window. Without it the dialog draws inside the game, where it can stay black.
+description=
+description=The frontend=swing part opens ZombieBuddy's approval dialog in its own window. Without it the dialog draws inside the game, where it can stay black. This will MINIMIZE the game (which you'll have to unminimize once you've approved the mod).
 description=
 description=Setup:
 description=1. Subscribe to this item and enable MooGL in the mod list.
-description=2. Launch the game. Approve MooGL in ZombieBuddy's approval window and tick "remember". This first launch still uses Apple's OpenGL, so Viewpoint may crash the game at the main menu. That is expected.
-description=3. Launch the game again. MooGL is now active, and it stays active as long as MooGL is in the mod list.
+description=2. Launch the game. Approve MooGL in ZombieBuddy's approval window, and approve for future launches.
+description=3. Unminimize the game
 description=
-description=This mod is open source. It includes prebuilt binary OpenGL libraries for macOS (arm64): libmoogl.dylib, the OpenGL implementation, and libglfw.dylib, the windowing library the game uses, both built from the open-source repositories linked below. The signed loader checks their SHA-256 before using them and does nothing if they don't match.
+description=You will have to follow the instructions from ZombieBuddy the first time, and restart the game once since part of the setup happens on preload (but you have to start to enable the mod).
 description=
-description=Source of this mod, its build scripts and the release binaries: https://github.com/awkay/project-zomboid-viewpoint-macos
-description=MooGL, the OpenGL library (Apache 2.0): https://github.com/awkay/MooGL
-tags=
-visibility=private
+description=There may be a bit of startup lag on the first-person views, but you should get good FPS even with relatively high settings (Vanilla should be 60 fps easily).
+description=
+description=With upscaling you can actually run pretty heavy settings and still have a good frame rate. Extreme at native res with Deadwood shaders is too much for an M1 Pro to be playable, but with upscaling and a few down-tunings (distant objects and clouds, etc.) you can get really good performance even on an older M1.  Playing at low vanilla settings is easily 60fps.
+tags=Build 42;Framework
+visibility=public
